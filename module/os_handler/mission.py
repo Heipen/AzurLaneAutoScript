@@ -79,9 +79,11 @@ class MissionHandler(GlobeOperation, ZoneManager):
                 confirm_timer.reset()
 
             # Click
-            if self.appear_then_click(MISSION_ENTER, offset=(200, 5), interval=5):
-                confirm_timer.reset()
-                continue
+            if self.is_in_map():
+                self.wait_os_map_buttons()
+                if self.appear_then_click(MISSION_ENTER, offset=(200, 5), interval=5):
+                    confirm_timer.reset()
+                    continue
             if skip_siren_mission and self.appear(MISSION_SIREN_RESEARCH, offset=checkout_offset):
                 if self.appear(MISSION_FINISH, offset=checkout_offset):
                     # approximate 110 pixels between two mission rows
@@ -101,7 +103,6 @@ class MissionHandler(GlobeOperation, ZoneManager):
                 if self.handle_info_bar():
                     confirm_timer.reset()
                     continue
-                
             if self.appear_then_click(GLOBE_GOTO_MAP, offset=(20, 20), interval=2):
                 # Accidentally entered globe
                 confirm_timer.reset()
