@@ -395,19 +395,25 @@ class GemsFarming(CampaignRun, Dock):
         """
         Get a common rarity cv by config.GemsFarming_CommonCV
         If config.GemsFarming_CommonCV == 'any', return a common lv1 ~ lv31 cv by default.
+        If high flagship levels are allowed, only ships at the server's level cap are searched.
 
         Returns:
             list[Ship]: Common rarity CVs that meet the level, emotion and fleet requirements.
         """
         faction = 'eagle' if self.config.GemsFarming_CommonCV == 'eagle' else 'all'
-        extra = 'can_limit_break' if self.config.GemsFarming_ALLowHighFlagshipLevel else 'enhanceable'
+        if self.config.GemsFarming_ALLowHighFlagshipLevel:
+            extra = 'can_limit_break'
+            min_level = max_level = self.max_level
+        else:
+            extra = 'enhanceable'
+            min_level = 1
         self.dock_favourite_set(False, wait_loading=False)
         self.dock_sort_method_dsc_set(False, wait_loading=False)
-        self.dock_filter_set(index='cv', rarity='common', extra='enhanceable', sort='total')
+        self.dock_filter_set(index='cv', rarity='common', faction=faction, extra=extra, sort='total')
 
         logger.hr('FINDING FLAGSHIP')
         templates = self.get_cv_templates()
-        scanner = ShipScanner(level=(1, max_level), emotion=(min_emotion, 150), fleet=0, status='free')
+        scanner = ShipScanner(level=(min_level, max_level), emotion=(min_emotion, 150), fleet=0, status='free')
         scanner.disable('rarity')
 
         return self.find_candidates_in_dock(templates, scanner)
@@ -499,7 +505,9 @@ class GemsFarming(CampaignRun, Dock):
 
         return success
 
-    def get_dd_faction(self):
+    def get_dd_filters(self):
+        rarity = 'common'
+        extra = 'can_limit_break'
         if self.config.GemsFarming_CommonDD == 'custom':
             faction = 'all'
         elif self.config.GemsFarming_CommonDD == 'any':
@@ -518,7 +526,7 @@ class GemsFarming(CampaignRun, Dock):
             logger.error(f'Invalid CommonDD setting: {self.config.GemsFarming_CommonDD}')
             logger.error("Default to 'eagle' and 'iron' faction.")
             faction = ['eagle', 'iron']
-        return faction
+        return faction, rarity, extra
 
     def get_dd_templates(self):
         """
@@ -556,10 +564,10 @@ class GemsFarming(CampaignRun, Dock):
         Returns:
             list[Ship]: Common rarity DDs that meet the emotion and fleet requirements.
         """
-        faction = self.get_dd_faction()
+        faction, rarity, extra = self.get_dd_filters()
         self.dock_favourite_set(self.config.GemsFarming_CommonDD == 'favourite', wait_loading=False)
         self.dock_sort_method_dsc_set(True, wait_loading=False)
-        self.dock_filter_set(index='dd', rarity='common', faction=faction, extra='can_limit_break')
+        self.dock_filter_set(index='dd', rarity=rarity, faction=faction, extra=extra)
 
         logger.hr('FINDING VANGUARD')
         templates = self.get_dd_templates()
