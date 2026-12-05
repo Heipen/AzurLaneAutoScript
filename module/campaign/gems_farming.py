@@ -15,7 +15,7 @@ from module.ocr.ocr import Digit
 from module.retire.assets import *
 from module.retire.dock import Dock
 from module.retire.scanner import ShipScanner
-from module.retire.retirement import Retirement, TEMPLATE_COMMON_DD
+from module.retire.retirement import Retirement, TEMPLATE_COMMON_CV, TEMPLATE_COMMON_DD
 from module.ui.assets import BACK_ARROW, FLEET_CHECK
 from module.ui.page import page_fleet
 
@@ -370,7 +370,17 @@ class GemsFarming(CampaignRun, Dock):
         Returns:
             list[Template]: CV templates
         """
-        if self.config.GemsFarming_CommonCV == 'any':
+        if self.config.GemsFarming_CommonCV == 'custom':
+            names = Retirement.get_common_ship_filter(
+                self, self.config.GemsFarming_CommonCVFilter, ship_type='cv')
+            return [TEMPLATE_COMMON_CV[name.upper()] for name in names]
+        elif self.config.GemsFarming_CommonCV == 'eagle':
+            names = Retirement.get_common_ship_filter(
+                self, self.config.COMMON_CV_FILTER, ship_type='cv')
+            if 'hermes' in names:
+                names.remove('hermes')
+            return [TEMPLATE_COMMON_CV[name.upper()] for name in names]
+        elif self.config.GemsFarming_CommonCV == 'any':
             return []
         else:
             templates = {
