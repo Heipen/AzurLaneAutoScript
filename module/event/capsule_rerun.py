@@ -2,7 +2,7 @@ import re
 from difflib import SequenceMatcher
 
 from module.base.decorator import cached_property
-from module.config.utils import SERVER_TO_LANG, filepath_i18n, read_file
+from module.event.assets import OCR_EVENT_TITLE
 from module.event.base import EventBase
 from module.exception import RequestHumanTakeover
 from module.logger import logger
@@ -60,11 +60,10 @@ class CapsuleEvent(EventBase):
             self.config.task_stop()
         page = self._goto_selected_event()
         server = self.config.SERVER
-        translations = read_file(filepath_i18n(SERVER_TO_LANG[server]))['Campaign']['Event']
-        names = {folder: translations[folder] for folder in self.events}
+        names = {folder: titles[server] for folder, titles in self.events.items()}
         lang = {'cn': 'cnocr', 'en': 'cnocr', 'jp': 'jp', 'tw': 'tw'}[server]
-        # White map title to the right of the EX / S.P. badge.
-        ocr = Ocr((210, 72, 750, 104), lang=lang, name='OCR_EVENT_TITLE')
+        # Read the first 400 UI units of the map title on CN, JP and TW, or 500 on EN.
+        ocr = Ocr(OCR_EVENT_TITLE, lang=lang)
         for image in self.loop(timeout=3):
             title = ocr.ocr(image)
             folder = match_event_title(title, names, server)
