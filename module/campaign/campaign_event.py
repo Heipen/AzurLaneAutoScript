@@ -262,8 +262,7 @@ class CampaignEvent(CampaignStatus):
 
     def disable_raid_on_event(self):
         """
-        Disable raid tasks (or coalition) when entered an event,
-        to be foolproof if user forgot to disable raid tasks when raid is over and another event is ongoing
+        Disable raid and maritime escort tasks when entering an event.
         """
         command = self.config.Scheduler_Command
         if command not in EVENTS + GEMS_FARMINGS:
@@ -271,7 +270,7 @@ class CampaignEvent(CampaignStatus):
         if command in GEMS_FARMINGS and self.stage_is_main(self.config.Campaign_Name):
             return False
 
-        tasks = RAIDS + COALITIONS + MARITIME_ESCORTS
+        tasks = RAIDS + MARITIME_ESCORTS
         tasks = [t for t in tasks if self.config.is_task_enabled(t)]
         if tasks:
             logger.info('New event ongoing, disable old raid event tasks')
