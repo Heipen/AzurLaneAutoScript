@@ -63,18 +63,17 @@ class MissionHandler(GlobeOperation, ZoneManager):
         confirm_timer = Timer(2, count=6).start()
         for _ in self.loop():
             # End
-            if self.is_in_os_mission() \
-                    and not self.appear(MISSION_FINISH, offset=checkout_offset) \
-                    and not self.match_template_color(MISSION_CHECKOUT, offset=checkout_offset, similarity=0.78):
-                # No mission found, wait to confirm. Missions might not be loaded so fast.
-                if confirm_timer.reached():
+            if self.is_in_os_mission():
+                if self.match_template_color(MISSION_CHECKOUT, offset=checkout_offset, similarity=0.78):
+                    logger.info('Found at least one OS mission.')
+                    break
+                # Hoarded purple coin missions can leave only the monthly boss visible.
+                if self.appear(MISSION_MONTHLY_BOSS, offset=(-20, -20, 20, 400)):
+                    logger.info('Found BOSS mission.')
+                    break
+                if not self.appear(MISSION_FINISH, offset=checkout_offset) and confirm_timer.reached():
                     logger.info('No OS mission found.')
                     break
-            elif self.is_in_os_mission() \
-                    and self.match_template_color(MISSION_CHECKOUT, offset=checkout_offset, similarity=0.78):
-                # Found one mission.
-                logger.info('Found at least one OS missions.')
-                break
             else:
                 confirm_timer.reset()
 
