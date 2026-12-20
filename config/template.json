@@ -1809,6 +1809,7 @@
     "OpsiGeneral": {
       "UseLogger": true,
       "BuyActionPointLimit": 0,
+      "BuyActionPointThisWeekOnly": false,
       "OilLimit": 1000,
       "RepairThreshold": 0.4,
       "UseRepairPack": false,

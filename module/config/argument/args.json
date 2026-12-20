@@ -9024,6 +9024,10 @@
           5
         ]
       },
+      "BuyActionPointThisWeekOnly": {
+        "type": "checkbox",
+        "value": false
+      },
       "OilLimit": {
         "type": "input",
         "value": 1000

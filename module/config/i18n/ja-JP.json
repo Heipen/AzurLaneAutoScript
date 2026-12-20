@@ -2728,6 +2728,10 @@
       "4": "4 (6000oil, 600AP)",
       "5": "5 (10000oil, 1000AP)"
     },
+    "BuyActionPointThisWeekOnly": {
+      "name": "今週のみ購入",
+      "help": "今週の購入回数が上限に達したら、行動力の購入を自動的に無効にします。"
+    },
     "OilLimit": {
       "name": "OpsiGeneral.OilLimit.name",
       "help": "OpsiGeneral.OilLimit.help"

@@ -2728,6 +2728,10 @@
       "4": "4 (6000oil, 600AP)",
       "5": "5 (10000oil, 1000AP)"
     },
+    "BuyActionPointThisWeekOnly": {
+      "name": "Buy this week only",
+      "help": "Disable AP purchases once the weekly purchase limit is reached."
+    },
     "OilLimit": {
       "name": "Keep Oil Above X",
       "help": "Refrain buying AP if below this number"

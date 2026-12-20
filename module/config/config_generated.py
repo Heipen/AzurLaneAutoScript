@@ -464,6 +464,7 @@ class GeneratedConfig:
     # Group `OpsiGeneral`
     OpsiGeneral_UseLogger = True
     OpsiGeneral_BuyActionPointLimit = 0  # 0, 1, 2, 3, 4, 5
+    OpsiGeneral_BuyActionPointThisWeekOnly = False
     OpsiGeneral_OilLimit = 1000
     OpsiGeneral_RepairThreshold = 0.4
     OpsiGeneral_UseRepairPack = False

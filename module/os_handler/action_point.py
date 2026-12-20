@@ -262,25 +262,18 @@ class ActionPointHandler(UI, MapEventHandler):
     def action_point_get_buy_remain(self):
         """
         Returns:
-            int: Remaining number of purchases of action points
+            int or None: Remaining weekly purchases, or None if OCR failed.
 
         Pages:
             in: ACTION_POINT_USE
         """
-        current = 0
         for _ in self.loop(timeout=1):
-
             current, _, total = OCR_ACTION_POINT_BUY_REMAIN.ocr(self.device.image)
+            if total == len(ACTION_POINTS_BUY) and 0 <= current <= total:
+                return current
 
-            # Possible result: 0/5, 05
-            if total == 0:
-                continue
-
-            break
-        else:
-            logger.warning('Get action points buy remain timeout')
-
-        return current
+        logger.warning('Get action points buy remain timeout')
+        return None
 
     def action_point_buy(self, preserve=1000):
         """
@@ -295,23 +288,31 @@ class ActionPointHandler(UI, MapEventHandler):
         Pages:
             in: ACTION_POINT_USE
         """
-        self.action_point_set_button(0)
-        current = self.action_point_get_buy_remain()
-        buy_max = 5  # In current version of AL, players can buy 5 times of AP in a week.
-        buy_count = buy_max - current
         buy_limit = self.config.OpsiGeneral_BuyActionPointLimit
+        if not buy_limit or not self.action_point_set_button(0):
+            return False
+        current = self.action_point_get_buy_remain()
+        if current is None:
+            return False
+
+        buy_count = len(ACTION_POINTS_BUY) - current
+        bought = False
+        if buy_count < buy_limit:
+            cost = ACTION_POINTS_BUY[current]
+            oil = self._action_point_box[0]
+            logger.info(f'Buy action points will cost {cost}, current oil: {oil}, preserve: {preserve}')
+            if oil < cost + preserve:
+                logger.info('Not enough oil to buy')
+                return False
+            self.action_point_use()
+            buy_count += 1
+            bought = True
+
         if buy_count >= buy_limit:
             logger.info('Reach the limit to buy action points this week')
-            return False
-        cost = ACTION_POINTS_BUY[current]
-        oil = self._action_point_box[0]
-        logger.info(f'Buy action points will cost {cost}, current oil: {oil}, preserve: {preserve}')
-        if oil >= cost + preserve:
-            self.action_point_use()
-            return True
-        else:
-            logger.info('Not enough oil to buy')
-            return False
+            if self.config.OpsiGeneral_BuyActionPointThisWeekOnly:
+                self.config.OpsiGeneral_BuyActionPointLimit = 0
+        return bought
 
     def action_point_quit(self):
         """
