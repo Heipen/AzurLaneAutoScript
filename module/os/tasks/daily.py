@@ -72,7 +72,7 @@ class OpsiDaily(OSMap):
             clear_zones = SelectedGrids([self.name_to_zone(zone) for zone in zones]) \
                 .delete(SelectedGrids([self.zone])) \
                 .filter(os_daily_check_zone) \
-                .sort_by_clock_degree(center=(1252, 1012), start=self.zone.location)
+                .sort_by_clock_degree(center=self.name_to_zone(154).location, start=self.zone.location)
         except ScriptError:
             logger.warning('Invalid zones setting, skip OS clear mission zones')
             zones = []

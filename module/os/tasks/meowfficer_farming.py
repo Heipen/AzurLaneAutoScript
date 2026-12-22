@@ -217,7 +217,6 @@ class OpsiMeowfficerFarming(OSMap):
                         # 停止当前短猫任务
                         self.config.task_stop()
 
-            # (1252, 1012) is the coordinate of zone 134 (the center zone) in os_globe_map.png
             if self.config.OpsiMeowfficerFarming_TargetZone != 0:
                 try:
                     zone = self.name_to_zone(self.config.OpsiMeowfficerFarming_TargetZone)
@@ -260,7 +259,7 @@ class OpsiMeowfficerFarming(OSMap):
             zones = self.zone_select(hazard_level=self.config.OpsiMeowfficerFarming_HazardLevel) \
                 .delete(SelectedGrids([self.zone])) \
                 .delete(SelectedGrids(self.zones.select(is_port=True))) \
-                .sort_by_clock_degree(center=(1252, 1012), start=self.zone.location)
+                .sort_by_clock_degree(center=self.name_to_zone(154).location, start=self.zone.location)
 
             logger.hr(f'OS meowfficer farming, zone_id={zones[0].zone_id}', level=1)
             self.globe_goto(zones[0])
